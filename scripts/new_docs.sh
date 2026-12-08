@@ -25,7 +25,7 @@ fi
 if [ "$2" == "process" ]; then
     cp -r "$1" "$1".done
     cd ~/code/jf/pdf-scripts && ./pipeline.sh -l deu -o 1 "$1".done
-    exit 0
+    exit $?
 fi
 
 if [ "$2" == "upload" ]; then
