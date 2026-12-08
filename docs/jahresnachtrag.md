@@ -58,9 +58,11 @@ a scanned PDF“ und wird übersprungen — das ist korrekt.
 
 ## Vor dem Upload prüfen
 
-Die Pipeline kann sporadisch Schriften und ToUnicode-Tabellen zerstören: Text
-wird zu U+FFFD, Glyphen erscheinen als Kästchen. Ein erneuter Lauf auf
-dieselbe Eingabe liefert meist eine saubere Datei. Eine kaputte Datei
+Die Reparatur rendert digital erzeugte PDFs mit `pdftocairo` neu. Dabei
+gehen bei manchen Schriften die ToUnicode-Tabellen verloren: Text wird zu
+U+FFFD. `repair_pdf.sh` behält dann die nur bereinigte Datei; `new_docs.sh`
+lässt die Dateinamen unverändert (`pipeline.sh -k`), damit Namen wie
+`--stand-` erhalten bleiben. Eine kaputte Datei
 verdirbt PDF, Seitenbilder und Suchindex zugleich. Deshalb jede Datei in
 `<ordner>.done/` prüfen:
 
