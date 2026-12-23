@@ -138,3 +138,30 @@ class TestAutocompleteEdgeCases:
             response = client.get('/api/auto-complete?q=xyznonexistent99+abc')
             assert response.status_code == 200
             assert response.get_json() == []
+
+
+class TestResponsesAreCacheable:
+    """The debug config has no cache, so run the routes against one that pickles like Redis."""
+
+    def test_routes_store_their_response(self):
+        from app import app, cache
+        from cachelib import SimpleCache
+
+        backends = app.extensions["cache"]
+        original = backends[cache]
+        backends[cache] = SimpleCache()
+        paths = [
+            f"{rule.rule}?q=bericht"
+            for rule in app.url_map.iter_rules()
+            if "GET" in rule.methods and not rule.arguments
+        ]
+        assert "/robots.txt?q=bericht" in paths
+        try:
+            with app.test_client() as client:
+                for path in [*paths, "/blog/launch"]:
+                    first = client.get(path)
+                    second = client.get(path)
+                    assert first.status_code < 400, path
+                    assert second.data == first.data, path
+        finally:
+            backends[cache] = original
